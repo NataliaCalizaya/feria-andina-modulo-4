@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Feria Andina - Módulo 4",
+    "description": "Requests para probar GET /productos y POST /pedidos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" }
+  ],
+  "item": [
+    {
+      "name": "Listar productos de una cooperativa",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos?cooperativaId=10&pagina=1",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"],
+          "query": [
+            { "key": "cooperativaId", "value": "10" },
+            { "key": "pagina", "value": "1" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('responde 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('devuelve estructura paginada', function () { pm.expect(pm.response.json().productos).to.be.an('array'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Rechazar cooperativa inválida",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos?cooperativaId=abc",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"],
+          "query": [{ "key": "cooperativaId", "value": "abc" }]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('responde 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('devuelve un error de validación', function () { pm.expect(pm.response.json().error).to.eql('cooperativaId inválido'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Cooperativa inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos?cooperativaId=999",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"],
+          "query": [{ "key": "cooperativaId", "value": "999" }]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": ["pm.test('responde 404', function () { pm.response.to.have.status(404); });"],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Rechazar página inválida",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos?cooperativaId=10&pagina=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"],
+          "query": [
+            { "key": "cooperativaId", "value": "10" },
+            { "key": "pagina", "value": "0" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('responde 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('devuelve un error de validación', function () { pm.expect(pm.response.json().error).to.eql('pagina inválida'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Crear pedido válido",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cooperativaId\": 10,\n  \"cliente_id\": 101,\n  \"items\": [\n    { \"producto_id\": 1, \"cantidad\": 2, \"descuento\": 0.1 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/pedidos",
+          "host": ["{{baseUrl}}"],
+          "path": ["pedidos"]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('responde 201', function () { pm.response.to.have.status(201); });",
+            "pm.test('pedido en estado pendiente', function () { pm.expect(pm.response.json().estado).to.eql('pendiente'); });"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    }
+  ]
+}

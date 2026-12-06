@@ -1,0 +1,25 @@
+{
+  "name": "feria-andina-modulo-4",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "api",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node node_modules/concurrently/dist/bin/concurrently.js \"npm:dev:api\" \"npm:dev:frontend\"",
+    "dev:api": "node node_modules/tsx/dist/cli.mjs api/src/server.ts",
+    "dev:frontend": "node node_modules/vite/bin/vite.js --config frontend/vite.config.ts",
+    "test": "npm run test:api && npm run test:frontend",
+    "test:api": "node node_modules/vitest/vitest.mjs run --config api/vitest.config.ts",
+    "test:frontend": "node node_modules/vitest/vitest.mjs run --config frontend/vitest.config.ts",
+    "lint": "npm run lint:api && npm run lint:frontend",
+    "lint:api": "node node_modules/typescript/bin/tsc --noEmit -p api/tsconfig.json",
+    "lint:frontend": "node node_modules/typescript/bin/tsc --noEmit -p frontend/tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.0"
+  }
+}

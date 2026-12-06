@@ -1,0 +1,11 @@
+.tarjeta {
+  border: 1px solid #d8c9b2;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: #fffaf2;
+}
+
+.unidad {
+  color: #5c4b3b;
+  font-size: 0.9rem;
+}

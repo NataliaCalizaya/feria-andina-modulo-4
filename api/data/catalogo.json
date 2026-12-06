@@ -1,0 +1,36 @@
+{
+  "cooperativas": [
+    { "id": 10, "nombre": "Manos de la Quebrada", "activa": true },
+    { "id": 20, "nombre": "Sabores del Valle", "activa": true },
+    { "id": 30, "nombre": "Textiles del Norte", "activa": true },
+    { "id": 40, "nombre": "Raíces del Monte", "activa": true },
+    { "id": 50, "nombre": "Cooperativa Pausada", "activa": false }
+  ],
+  "clientes": [
+    { "id": 101, "nombre": "Ana Gómez", "email": "ana.gomez@example.com", "cooperativaId": 10 },
+    { "id": 102, "nombre": "Bruno Díaz", "email": "bruno.diaz@example.com", "cooperativaId": 10 },
+    { "id": 103, "nombre": "Carla Ruiz", "email": "carla.ruiz@example.com", "cooperativaId": 20 },
+    { "id": 104, "nombre": "Diego López", "email": "diego.lopez@example.com", "cooperativaId": 30 },
+    { "id": 105, "nombre": "Eva Sosa", "email": "eva.sosa@example.com", "cooperativaId": 40 },
+    { "id": 106, "nombre": "Franco Paz", "email": "franco.paz@example.com", "cooperativaId": 20 },
+    { "id": 107, "nombre": "Gabriela Núñez", "email": "gabriela.nunez@example.com", "cooperativaId": 30 },
+    { "id": 108, "nombre": "Hugo Vera", "email": "hugo.vera@example.com", "cooperativaId": 40 }
+  ],
+  "productos": [
+    { "id": 1, "nombre": "Miel de monte", "unidad_medida": "frasco 500g", "precio": 1200, "stock": 8, "categoria": "Almacén", "cooperativaId": 10, "imagenUrl": "/images/miel.jpg", "activo": true },
+    { "id": 2, "nombre": "Quinoa", "unidad_medida": "bolsa 1kg", "precio": 850, "stock": 10, "categoria": "Almacén", "cooperativaId": 10, "imagenUrl": "/images/quinoa.jpg", "activo": true },
+    { "id": 3, "nombre": "Cerámica artesanal", "unidad_medida": "unidad", "precio": 2000, "stock": 0, "categoria": "Artesanías", "cooperativaId": 20, "imagenUrl": "/images/ceramica.jpg", "activo": true },
+    { "id": 4, "nombre": "Dulce de cayote", "unidad_medida": "frasco 450g", "precio": 1450, "stock": 12, "categoria": "Almacén", "cooperativaId": 20, "imagenUrl": "/images/cayote.jpg", "activo": true },
+    { "id": 5, "nombre": "Poncho de lana", "unidad_medida": "unidad", "precio": 45000, "stock": 3, "categoria": "Textil", "cooperativaId": 30, "imagenUrl": "/images/poncho.jpg", "activo": true },
+    { "id": 6, "nombre": "Chal tejido", "unidad_medida": "unidad", "precio": 28000, "stock": 5, "categoria": "Textil", "cooperativaId": 30, "imagenUrl": "/images/chal.jpg", "activo": true },
+    { "id": 7, "nombre": "Canasto de junco", "unidad_medida": "unidad", "precio": 6200, "stock": 7, "categoria": "Artesanías", "cooperativaId": 40, "imagenUrl": "/images/canasto.jpg", "activo": true },
+    { "id": 8, "nombre": "Jabón de hierbas", "unidad_medida": "barra 120g", "precio": 1900, "stock": 20, "categoria": "Cuidado personal", "cooperativaId": 40, "imagenUrl": "/images/jabon.jpg", "activo": true },
+    { "id": 9, "nombre": "Harina de algarroba", "unidad_medida": "bolsa 500g", "precio": 2300, "stock": 15, "categoria": "Almacén", "cooperativaId": 10, "imagenUrl": "/images/algarroba.jpg", "activo": true },
+    { "id": 10, "nombre": "Taza pintada a mano", "unidad_medida": "unidad", "precio": 7800, "stock": 4, "categoria": "Artesanías", "cooperativaId": 20, "imagenUrl": "/images/taza.jpg", "activo": true },
+    { "id": 11, "nombre": "Bufanda de alpaca", "unidad_medida": "unidad", "precio": 18500, "stock": 6, "categoria": "Textil", "cooperativaId": 30, "imagenUrl": "/images/bufanda.jpg", "activo": true },
+    { "id": 12, "nombre": "Vela de jarilla", "unidad_medida": "unidad", "precio": 3200, "stock": 9, "categoria": "Cuidado personal", "cooperativaId": 40, "imagenUrl": "/images/vela.jpg", "activo": true },
+    { "id": 13, "nombre": "Mermelada discontinua", "unidad_medida": "frasco 400g", "precio": 1500, "stock": 5, "categoria": "Almacén", "cooperativaId": 10, "imagenUrl": "/images/mermelada.jpg", "activo": false }
+  ],
+  "pedidos": [],
+  "items_pedido": []
+}
