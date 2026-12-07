@@ -45,6 +45,15 @@ PR no provisto: la revisión se hizo sobre los hallazgos de `docs/plantilla-hall
 
 ## Seguridad
 
-- npm audit: pendiente
-- Vulnerabilidad corregida: pendiente (categoría OWASP: …)
-- Test que lo demuestra: …
+Plan completo: `docs/plan-seguridad-m4.md`.
+
+- npm audit: 6 vulnerabilidades al inicio (2 critical, 1 high, 3 moderate, todas en `devDependencies`) → **0 vulnerabilidades** después del upgrade a `vitest@5.1.2`.
+- Vulnerabilidad corregida:
+  - **A01 · Broken Access Control** (`b99b032`): `POST /pedidos` aceptaba un `cliente_id` de otra cooperativa. Ahora `verificarClienteExistente` valida `id = $1 AND "cooperativaId" = $2` y responde `404 CLIENTE_NO_ENCONTRADO` sin descontar stock.
+  - **A08 · Software and Data Integrity / A10 · Mishandling of Exceptional Conditions** (`fdebbb4`): las transacciones del adaptador JSON se serializan en una cola; antes, dos pedidos concurrentes se pisaban y uno se perdía. La cola sigue funcionando después de una transacción fallida.
+  - **A03 · Software Supply Chain Failures** (`2098e9a`): `npm audit fix --force` actualizó `vitest` a 5.1.2; `npm audit` queda en 0 y la suite completa sigue en verde.
+- Test que lo demuestra:
+  - A01: `api/tests/pedidos.test.ts` · «rechaza con 404 si el cliente pertenece a otra cooperativa y no descuenta stock» (antes del fix: 201) y `api/tests/pedidos.servicio.test.ts` · «rechaza con 404 un cliente que pertenece a otra cooperativa».
+  - A08: `api/tests/pedidos.servicio.test.ts` · «no pierde pedidos ni descuentos si dos transacciones corren en paralelo» (antes del fix: ambos pedidos con id 1 y un stock sin descontar).
+  - A10: `api/tests/pedidos.servicio.test.ts` · «sigue procesando transacciones después de una fallida».
+- Secretos: sin hallazgos en el repo ni en el historial (`git log --all -p`); no hay `.env` versionados.
