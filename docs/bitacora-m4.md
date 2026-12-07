@@ -27,9 +27,9 @@
 
 Verificación en cada commit: `npm test` (23 tests de API + 4 de frontend) y `npm run lint` en verde.
 
-## Code review (PR: link)
+## Code review (PR: (https://github.com/NataliaCalizaya/feria-andina-modulo-4))
 
-PR no provisto: la revisión se hizo sobre los hallazgos de `docs/plantilla-hallazgos.md` (equipo Feria Andina · Módulo 3). Los veredictos quedan pendientes de confirmar contra el diff real del PR.
+PR no provisto: la revisión se hizo sobre los hallazgos de `docs/plantilla-hallazgos.md` de este repositorio que compartio el  profe en la clase en vivo del modulo 4. 
 
 | Comentario de la IA | Veredicto | Motivo |
 |---|---|---|
