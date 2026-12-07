@@ -25,7 +25,7 @@ interface ProductoFalso {
 
 interface OpcionesClienteFalso {
   cooperativa?: { id: number; activa: boolean } | null;
-  cliente?: { id: number } | null;
+  cliente?: { id: number; cooperativaId: number } | null;
   productos?: ProductoFalso[];
 }
 
@@ -55,7 +55,9 @@ function crearClienteFalso(opciones: OpcionesClienteFalso = {}): ClienteFalso {
   const cooperativa =
     opciones.cooperativa === undefined ? { id: 10, activa: true } : opciones.cooperativa;
   const cliente =
-    opciones.cliente === undefined ? { id: 101 } : opciones.cliente;
+    opciones.cliente === undefined
+      ? { id: 101, cooperativaId: 10 }
+      : opciones.cliente;
   const productos = (opciones.productos ?? [crearProducto()]).map((producto) => ({
     ...producto,
   }));
@@ -80,7 +82,13 @@ function crearClienteFalso(opciones: OpcionesClienteFalso = {}): ClienteFalso {
 
       if (consulta.startsWith("SELECT id FROM clientes")) {
         const id = Number(params[0]);
-        const filas = cliente !== null && cliente.id === id ? [{ id: cliente.id }] : [];
+        const cooperativaId = Number(params[1]);
+        const filas =
+          cliente !== null &&
+          cliente.id === id &&
+          cliente.cooperativaId === cooperativaId
+            ? [{ id: cliente.id }]
+            : [];
         return { rows: filas as unknown as T[] };
       }
 
@@ -264,6 +272,22 @@ describe("crearPedido · casos borde de stock", () => {
     );
 
     expect(error.codigo).toBe("PRODUCTO_NO_ENCONTRADO");
+    expect(error.statusCode).toBe(404);
+  });
+
+  it("rechaza con 404 un cliente que pertenece a otra cooperativa", async () => {
+    const { cliente } = crearClienteFalso({
+      cliente: { id: 103, cooperativaId: 20 },
+    });
+
+    const error = await capturarAppError(
+      crearPedido(
+        crearInput([{ producto_id: 1, cantidad: 1, descuento: 0 }]),
+        crearEjecutor(cliente),
+      ),
+    );
+
+    expect(error.codigo).toBe("CLIENTE_NO_ENCONTRADO");
     expect(error.statusCode).toBe(404);
   });
 

@@ -113,6 +113,27 @@ describe("POST /pedidos", () => {
     expect(sinProducto.body.codigo).toBe("PRODUCTO_NO_ENCONTRADO");
   });
 
+  it("rechaza con 404 si el cliente pertenece a otra cooperativa y no descuenta stock", async () => {
+    const response = await request(app)
+      .post("/pedidos")
+      .send({
+        cooperativaId: 10,
+        cliente_id: 103,
+        items: [{ producto_id: 1, cantidad: 1, descuento: 0 }],
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body.codigo).toBe("CLIENTE_NO_ENCONTRADO");
+
+    const catalogoResponse = await request(app)
+      .get("/productos")
+      .query({ cooperativaId: 10, pagina: 1 });
+    const miel = catalogoResponse.body.productos.find(
+      (p: { id: number }) => p.id === 1,
+    );
+    expect(miel.stock).toBe(8);
+  });
+
   it("devuelve 409 si la cooperativa está inactiva o el producto pertenece a otra cooperativa", async () => {
     const coopInactiva = await request(app)
       .post("/pedidos")

@@ -75,10 +75,12 @@ async function verificarCooperativaActiva(
 async function verificarClienteExistente(
   cliente: ClienteDb,
   clienteId: number,
+  cooperativaId: number,
 ): Promise<void> {
   const resultado = await cliente.query<ClienteFila>(
-    "SELECT id FROM clientes WHERE id = $1",
-    [clienteId],
+    `SELECT id FROM clientes
+     WHERE id = $1 AND "cooperativaId" = $2`,
+    [clienteId, cooperativaId],
   );
 
   if (resultado.rows.length === 0) {
@@ -277,7 +279,11 @@ export async function crearPedido(
 ): Promise<PedidoCreado> {
   return ejecutarTx(async (cliente) => {
     await verificarCooperativaActiva(cliente, input.cooperativaId);
-    await verificarClienteExistente(cliente, input.cliente_id);
+    await verificarClienteExistente(
+      cliente,
+      input.cliente_id,
+      input.cooperativaId,
+    );
 
     const productosPorId = await bloquearYValidarProductos(cliente, input);
 

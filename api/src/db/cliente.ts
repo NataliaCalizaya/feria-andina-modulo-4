@@ -66,10 +66,19 @@ function crearClienteSobreEstado(obtenerDatos: () => Promise<CatalogoData>): Cli
         return { rows: filas as unknown as T[] };
       }
 
-      if (/^SELECT id FROM clientes WHERE id = \$1$/i.test(consulta)) {
+      if (
+        /^SELECT id FROM clientes WHERE id = \$1 AND "cooperativaId" = \$2$/i.test(
+          consulta,
+        )
+      ) {
         const clienteId = Number(params[0]);
+        const cooperativaId = Number(params[1]);
         const filas = datos.clientes
-          .filter((cliente) => cliente.id === clienteId)
+          .filter(
+            (cliente) =>
+              cliente.id === clienteId &&
+              cliente.cooperativaId === cooperativaId,
+          )
           .map((cliente) => ({ id: cliente.id }));
         return { rows: filas as unknown as T[] };
       }
