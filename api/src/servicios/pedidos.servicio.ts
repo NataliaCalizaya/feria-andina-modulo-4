@@ -7,6 +7,7 @@ import type {
   EjecutorTransaccion,
   EstadoPedido,
   ItemPedidoCreado,
+  ItemPedidoInput,
   PedidoCreado,
 } from "../tipos/pedidos.tipos.js";
 
@@ -89,6 +90,55 @@ async function verificarClienteExistente(
   }
 }
 
+function obtenerProductoDelPedido(
+  productosPorId: Map<number, ProductoFila>,
+  productoId: number,
+): ProductoFila {
+  const producto = productosPorId.get(productoId);
+
+  if (!producto) {
+    throw new AppError(
+      404,
+      "PRODUCTO_NO_ENCONTRADO",
+      `No se encontró un producto con id ${productoId}.`,
+    );
+  }
+
+  return producto;
+}
+
+function validarProductoDelItem(
+  producto: ProductoFila,
+  item: ItemPedidoInput,
+  indice: number,
+  cooperativaId: number,
+  erroresStock: DetalleError[],
+): void {
+  if (!producto.activo) {
+    throw new AppError(
+      409,
+      "PRODUCTO_INACTIVO",
+      `El producto con id ${item.producto_id} no está activo.`,
+    );
+  }
+
+  if (producto.cooperativaId !== cooperativaId) {
+    throw new AppError(
+      409,
+      "PRODUCTO_OTRA_COOPERATIVA",
+      `El producto ${item.producto_id} no pertenece a la cooperativa ${cooperativaId}.`,
+    );
+  }
+
+  const stockDisponible = Number(producto.stock);
+  if (stockDisponible < item.cantidad) {
+    erroresStock.push({
+      campo: `items[${indice}].cantidad`,
+      mensaje: `Producto ${item.producto_id}: solicitado ${item.cantidad}, disponible ${stockDisponible}.`,
+    });
+  }
+}
+
 async function bloquearYValidarProductos(
   cliente: ClienteDb,
   input: CrearPedidoInput,
@@ -109,41 +159,16 @@ async function bloquearYValidarProductos(
 
   const erroresStock: DetalleError[] = [];
 
-  input.items.forEach((item, indice) => {
-    const producto = productosPorId.get(item.producto_id);
-
-    if (!producto) {
-      throw new AppError(
-        404,
-        "PRODUCTO_NO_ENCONTRADO",
-        `No se encontró un producto con id ${item.producto_id}.`,
-      );
-    }
-
-    if (!producto.activo) {
-      throw new AppError(
-        409,
-        "PRODUCTO_INACTIVO",
-        `El producto con id ${item.producto_id} no está activo.`,
-      );
-    }
-
-    if (producto.cooperativaId !== input.cooperativaId) {
-      throw new AppError(
-        409,
-        "PRODUCTO_OTRA_COOPERATIVA",
-        `El producto ${item.producto_id} no pertenece a la cooperativa ${input.cooperativaId}.`,
-      );
-    }
-
-    const stockDisponible = Number(producto.stock);
-    if (stockDisponible < item.cantidad) {
-      erroresStock.push({
-        campo: `items[${indice}].cantidad`,
-        mensaje: `Producto ${item.producto_id}: solicitado ${item.cantidad}, disponible ${stockDisponible}.`,
-      });
-    }
-  });
+  for (const [indice, item] of input.items.entries()) {
+    const producto = obtenerProductoDelPedido(productosPorId, item.producto_id);
+    validarProductoDelItem(
+      producto,
+      item,
+      indice,
+      input.cooperativaId,
+      erroresStock,
+    );
+  }
 
   if (erroresStock.length > 0) {
     throw new AppError(
@@ -190,7 +215,7 @@ export async function crearPedido(
     let totalSinRedondear = 0;
 
     for (const item of input.items) {
-      const producto = productosPorId.get(item.producto_id)!;
+      const producto = obtenerProductoDelPedido(productosPorId, item.producto_id);
       const precioUnitario = Number(producto.precio);
 
       const itemResult = await cliente.query<ItemInsertadoFila>(
