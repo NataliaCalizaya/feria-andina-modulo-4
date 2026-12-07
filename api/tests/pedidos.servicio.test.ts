@@ -296,6 +296,43 @@ describe("crearPedido · casos borde de stock", () => {
       await reiniciarEstadoDb();
     });
 
+    it("no pierde pedidos ni descuentos si dos transacciones corren en paralelo", async () => {
+      const [primerPedido, segundoPedido] = await Promise.all([
+        crearPedido(crearInput([{ producto_id: 1, cantidad: 1, descuento: 0 }])),
+        crearPedido(crearInput([{ producto_id: 2, cantidad: 1, descuento: 0 }])),
+      ]);
+
+      expect(primerPedido.id).not.toBe(segundoPedido.id);
+
+      const resultado = await obtenerConsultorDb().query<{
+        id: number;
+        stock: number;
+      }>(
+        `SELECT id, "cooperativaId", nombre, unidad_medida, precio, stock, activo
+         FROM productos
+         WHERE id = ANY($1)
+         FOR UPDATE`,
+        [[1, 2]],
+      );
+      const stockPorId = new Map(
+        resultado.rows.map((fila) => [fila.id, fila.stock]),
+      );
+      expect(stockPorId.get(1)).toBe(7);
+      expect(stockPorId.get(2)).toBe(9);
+    });
+
+    it("sigue procesando transacciones después de una fallida", async () => {
+      await expect(
+        crearPedido(crearInput([{ producto_id: 999, cantidad: 1, descuento: 0 }])),
+      ).rejects.toBeInstanceOf(AppError);
+
+      const pedido = await crearPedido(
+        crearInput([{ producto_id: 1, cantidad: 1, descuento: 0 }]),
+      );
+
+      expect(pedido.id).toBe(1);
+    });
+
     it("revierte el descuento de stock si falla la inserción del pedido", async () => {
       const ejecutorConFallo: EjecutorTransaccion = (operacion) =>
         ejecutarEnTransaccion((cliente) =>

@@ -180,22 +180,31 @@ export function obtenerConsultorDb(): ConsultorDb {
   return consultorPorDefecto;
 }
 
+let colaTransacciones: Promise<unknown> = Promise.resolve();
+
 /**
  * Ejecuta una operación dentro de una transacción con rollback automático
- * si se lanza un error antes de confirmar.
+ * si se lanza un error antes de confirmar. Las transacciones se serializan
+ * para que dos operaciones concurrentes no pierdan actualizaciones sobre el
+ * estado en memoria.
  */
-export async function ejecutarEnTransaccion<T>(
+export function ejecutarEnTransaccion<T>(
   operacion: (cliente: ClienteDb) => Promise<T>,
 ): Promise<T> {
-  const estadoActual = await obtenerEstado();
-  const copiaTransaccional = structuredClone(estadoActual);
-  const clienteTx = crearClienteSobreEstado(async () => copiaTransaccional);
+  const ejecucion = colaTransacciones.then(async () => {
+    const estadoActual = await obtenerEstado();
+    const copiaTransaccional = structuredClone(estadoActual);
+    const clienteTx = crearClienteSobreEstado(async () => copiaTransaccional);
 
-  const resultado = await operacion(clienteTx);
+    const resultado = await operacion(clienteTx);
 
-  estadoEnMemoria = copiaTransaccional;
-  await persistirSiCorresponde(copiaTransaccional);
-  return resultado;
+    estadoEnMemoria = copiaTransaccional;
+    await persistirSiCorresponde(copiaTransaccional);
+    return resultado;
+  });
+
+  colaTransacciones = ejecucion.catch(() => undefined);
+  return ejecucion;
 }
 
 /** Verifica si existe una cooperativa por id en el catálogo. */
