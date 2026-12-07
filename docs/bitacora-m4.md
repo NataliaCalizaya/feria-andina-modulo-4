@@ -29,12 +29,19 @@ Verificación en cada commit: `npm test` (23 tests de API + 4 de frontend) y `np
 
 ## Code review (PR: link)
 
-Pendiente (Paso 3).
+PR no provisto: la revisión se hizo sobre los hallazgos de `docs/plantilla-hallazgos.md` (equipo Feria Andina · Módulo 3). Los veredictos quedan pendientes de confirmar contra el diff real del PR.
 
 | Comentario de la IA | Veredicto | Motivo |
 |---|---|---|
+| `key={index}` en `Catalogo.tsx` | 🟢 correcto | `AGENTS.md` lo prohíbe literalmente; además rompe la reconciliación al filtrar u ordenar. |
+| `useEffect` sin `cooperativaId` en dependencias | 🟢 correcto | Es una prop usada dentro del efecto con `[]`: nunca se recarga al cambiarla. |
+| Validación completa en la puerta (400/404) | 🟢 correcto | Coincide con el contrato de `GET /productos`. |
+| SQL interpolado en `productos.ts` | 🟢 correcto, con matiz | `cooperativaId` y `offset` vienen de HTTP → deben ser parámetros. Interpolar una constante como el `LIMIT` no es un riesgo de inyección; conviene separar ambos casos. |
+| Falta test de «usa SQL parametrizado» y paginación | 🟡 discutible | El pedido es válido, pero testear «usa SQL parametrizado» espía la implementación. Mejor testear comportamiento: página 2, sin duplicados y respetando el filtro. |
+| El test de `Catalogo` no prueba cambio de `cooperativaId` | 🟢 correcto | Es exactamente el test que protege el bug del `useEffect`; sin `rerender` el hallazgo no queda cubierto. |
+| `bitacora-m3.md` incompleta | 🟢 correcto | `AGENTS.md` exige 3 decisiones y una prueba de romper código. |
 
-- Mi observación: …
+- Mi observación: la consulta paginada revisada no tiene `ORDER BY`. Con `LIMIT/OFFSET` sin orden determinista se pueden repetir o saltear filas entre páginas aunque la cooperativa no cambie; el contrato promete páginas estables de 20 elementos, así que el orden por `id` debería ser parte del fix y del test de página 2. (En este repo `productos.servicio.ts` ya ordena por `id`.)
 
 ## Seguridad
 
